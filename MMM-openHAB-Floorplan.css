@@ -1,0 +1,10 @@
+.oh-floorplan { position: relative; }
+.oh-floorplan img { display: block; opacity: 0.9; }
+.oh-fp { position: absolute; transform: translate(-50%, -50%); }
+.oh-fp-light { color: #444; font-size: 20px; transition: color 0.3s, text-shadow 0.3s; }
+.oh-fp-light.oh-fp-active { color: #fff6c8; text-shadow: 0 0 12px #ffe680, 0 0 24px #ffd24d; }
+.oh-fp-clickable { cursor: pointer; padding: 6px; }
+.oh-fp-window, .oh-fp-door { background: #333; border-radius: 2px; transform: none; }
+.oh-fp-window.oh-fp-active, .oh-fp-door.oh-fp-active { background: #ff5a5a; box-shadow: 0 0 10px #ff5a5a; }
+.oh-fp-value { color: #fff; font-size: 14px; white-space: nowrap; }
+.oh-fp-offline { position: absolute; left: 0; bottom: 0; color: #f66; }
