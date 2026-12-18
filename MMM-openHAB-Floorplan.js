@@ -10,8 +10,9 @@ Module.register("MMM-openHAB-Floorplan", {
     image: "images/grundriss.svg",   // relativ zum Modulordner oder absolute URL
     width: 400,
     height: 300,
-    clickable: false,                // Lichter per Tipp schalten
-    items: []                        // { item, type: light|window|door|value, x, y, w?, h?, label? }
+    clickable: false,                // Lichter und Geräte per Tipp schalten
+    grid: 0,                         // > 0: Raster mit Koordinaten zum Einrichten (z. B. 50)
+    items: []                        // { item, type: light|window|door|value|device, x, y, w?, h?, icon?, label? }
   },
 
   getStyles () { return ["MMM-openHAB-Floorplan.css", "font-awesome.css"]; },
@@ -39,7 +40,10 @@ Module.register("MMM-openHAB-Floorplan", {
 
   aktiv (eintrag, zustand) {
     const s = zustand ? String(zustand.state) : "";
-    if (eintrag.type === "light") return s === "ON" || (parseFloat(s) > 0 && !s.includes(","));
+    if (eintrag.type === "light" || eintrag.type === "device") {
+      if (eintrag.activeState !== undefined) return s === String(eintrag.activeState);
+      return s === "ON" || s === "OPEN" || s === "PLAY" || (parseFloat(s) > 0 && !s.includes(","));
+    }
     if (eintrag.type === "window" || eintrag.type === "door") return s === "OPEN";
     return false;
   },
@@ -54,9 +58,17 @@ Module.register("MMM-openHAB-Floorplan", {
     el.style.top = `${e.y}px`;
     const an = this.aktiv(e, z);
     el.className = `oh-fp oh-fp-${e.type || "value"}${an ? " oh-fp-active" : ""}`;
-    if (e.type === "light") {
-      el.innerHTML = '<span class="fa fa-lightbulb"></span>';
-      if (this.config.clickable) {
+    if (e.type === "light" || e.type === "device") {
+      const symbol = e.icon || (e.type === "light" ? "lightbulb" : "circle");
+      el.innerHTML = `<span class="fa fa-${symbol}"></span>`;
+      if (e.size) el.style.fontSize = `${e.size}px`;
+      if (e.type === "device" && e.showValue && z) {
+        const wert = document.createElement("span");
+        wert.className = "oh-fp-devvalue";
+        wert.textContent = z.text;
+        el.appendChild(wert);
+      }
+      if (this.config.clickable && e.clickable !== false) {
         el.classList.add("oh-fp-clickable");
         el.addEventListener("click", () => this.sendSocketNotification("OH_COMMAND",
           { id: this.identifier, name: e.item, value: an ? "OFF" : "ON" }));
@@ -72,6 +84,28 @@ Module.register("MMM-openHAB-Floorplan", {
     return el;
   },
 
+  // Hilfsraster zum Einrichten: Linien alle `grid` Pixel, beschriftet mit der Koordinate
+  raster () {
+    const ns = "http://www.w3.org/2000/svg";
+    const { width: w, height: h, grid: g } = this.config;
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "oh-fp-grid");
+    svg.setAttribute("width", w); svg.setAttribute("height", h);
+    const linie = (x1, y1, x2, y2) => {
+      const l = document.createElementNS(ns, "line");
+      Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => l.setAttribute(k, v));
+      svg.appendChild(l);
+    };
+    const text = (x, y, t) => {
+      const e = document.createElementNS(ns, "text");
+      e.setAttribute("x", x); e.setAttribute("y", y); e.textContent = t;
+      svg.appendChild(e);
+    };
+    for (let x = g; x < w; x += g) { linie(x, 0, x, h); text(x + 2, 10, x); }
+    for (let y = g; y < h; y += g) { linie(0, y, w, y); text(2, y - 2, y); }
+    return svg;
+  },
+
   getDom () {
     const huelle = document.createElement("div");
     huelle.className = "oh-floorplan";
@@ -82,6 +116,7 @@ Module.register("MMM-openHAB-Floorplan", {
     bild.width = this.config.width;
     bild.height = this.config.height;
     huelle.appendChild(bild);
+    if (this.config.grid > 0) huelle.appendChild(this.raster());
     this.config.items.forEach((e) => huelle.appendChild(this.element(e)));
     if (!this.verbunden) {
       const h = document.createElement("div");

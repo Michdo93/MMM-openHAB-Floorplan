@@ -52,12 +52,23 @@ e.g. `token: process.env.OPENHAB_TOKEN` in `config.js`.
 | `username`, `password` | – | only without token |
 | `image` | `images/grundriss.svg` | floor plan (SVG or PNG), dark background recommended |
 | `width`, `height` | `400`, `300` | size in pixels; coordinates refer to it |
-| `clickable` | `false` | tap on a light toggles it |
+| `clickable` | `false` | tap on a light or device toggles it (`ON`/`OFF`) |
+| `grid` | `0` | draw a labelled grid every *n* pixels – handy for finding coordinates while setting up |
 | `items` | `[]` | see below |
 
-Per item: `item`, `type` (`light`, `window`, `door`, `value`), `x`, `y` (lights and values: center; windows and doors: top left corner), `w`, `h` (windows and doors), `format` (values), `label` (tooltip).
+Per item: `item`, `type` (`light`, `window`, `door`, `value`, `device`), `x`, `y` (lights, devices and values: center; windows and doors: top left corner), `w`, `h` (windows and doors), `label` (tooltip).
 
-Lights count as on for `ON` and any dimmer value above 0. Windows and doors are open for `OPEN`.
+Type `device` places any [Font Awesome](https://fontawesome.com/search?ic=free) icon on the plan, e.g. a TV, a fan or a socket:
+
+```js
+{ item: "Wohnzimmer_TV_Power", type: "device", icon: "tv", x: 60, y: 40 },
+{ item: "Bad_Luefter", type: "device", icon: "fan", x: 300, y: 60, size: 22 },
+{ item: "Kueche_Steckdose_Leistung", type: "device", icon: "plug", x: 250, y: 200, showValue: true }
+```
+
+Device options: `icon` (name without `fa-`), `size` (pixels), `showValue` (state below the icon), `activeState` (state that counts as active, e.g. `"PLAY"`), `clickable: false` (exclude a single device from tapping).
+
+Lights and devices count as on for `ON`, `OPEN`, `PLAY` and any number above 0 (unless `activeState` is set). Windows and doors are open for `OPEN`.
 The included `images/grundriss.svg` matches [openHAB-Virtual-Smart-Home](https://github.com/Michdo93/openHAB-Virtual-Smart-Home).
 
 ## Tests
@@ -77,6 +88,11 @@ The live test expects [openHAB-Virtual-Smart-Home](https://github.com/Michdo93/o
 [MMM-openHAB-QuickWatch](https://github.com/Michdo93/MMM-openHAB-QuickWatch) ·
 [MMM-openHAB-Remote](https://github.com/Michdo93/MMM-openHAB-Remote) ·
 for Node-RED: [node-red-contrib-openhab5](https://github.com/Michdo93/node-red-contrib-openhab5)
+
+## Changelog
+
+- **1.1.0** – type `device` with any icon, `grid` option for positioning.
+- **1.0.0** – first release.
 
 ## License
 

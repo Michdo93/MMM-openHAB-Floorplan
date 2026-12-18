@@ -2,6 +2,12 @@
 .oh-floorplan img { display: block; opacity: 0.9; }
 .oh-fp { position: absolute; transform: translate(-50%, -50%); }
 .oh-fp-light { color: #444; font-size: 20px; transition: color 0.3s, text-shadow 0.3s; }
+.oh-fp-device { color: #555; font-size: 18px; transition: color 0.3s, text-shadow 0.3s; text-align: center; }
+.oh-fp-device.oh-fp-active { color: #8fd3ff; text-shadow: 0 0 10px #4cc9f0; }
+.oh-fp-devvalue { display: block; font-size: 11px; color: #ccc; white-space: nowrap; }
+.oh-fp-grid { position: absolute; left: 0; top: 0; pointer-events: none; }
+.oh-fp-grid line { stroke: #ff6600; stroke-width: 0.5; opacity: 0.5; }
+.oh-fp-grid text { fill: #ff8a3d; font-size: 8px; font-family: monospace; }
 .oh-fp-light.oh-fp-active { color: #fff6c8; text-shadow: 0 0 12px #ffe680, 0 0 24px #ffd24d; }
 .oh-fp-clickable { cursor: pointer; padding: 6px; }
 .oh-fp-window, .oh-fp-door { background: #333; border-radius: 2px; transform: none; }

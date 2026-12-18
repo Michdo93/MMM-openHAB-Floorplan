@@ -1,6 +1,6 @@
 {
   "name": "MMM-openHAB-Floorplan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MagicMirror² module: floor plan with lights, windows, doors and values from openHAB 5 in real time",
   "main": "MMM-openHAB-Floorplan.js",
   "author": "Michael Christian Dörflinger <michaeldoerflinger93@gmail.com>",
